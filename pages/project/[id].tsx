@@ -282,15 +282,81 @@ export default function ProjectDetail() {
   return (
     <div className="min-h-screen relative pb-32">
       {/* Header */}
-      <div className="bg-white/80 dark:bg-black/80 backdrop-blur-md sticky top-0 z-20 border-b border-gray-200 dark:border-gray-800 px-4 py-3 flex items-center gap-3">
-        <Link href="/" className="p-2 -ml-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-800 text-gray-600 dark:text-gray-300">
-          <ArrowLeft size={24} />
-        </Link>
-        <div>
-          <h1 className="text-lg font-bold text-gray-900 dark:text-white leading-tight">{project.name}</h1>
-          <p className="text-xs text-gray-500 dark:text-gray-400">{project.description || t('ProjectDescription')}</p>
+      <div className="bg-white/80 dark:bg-black/80 backdrop-blur-md sticky top-0 z-20 border-b border-gray-200 dark:border-gray-800 px-4 py-3 flex items-center justify-between">
+        <div className="flex items-center gap-3">
+          <Link href="/" className="p-2 -ml-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-800 text-gray-600 dark:text-gray-300">
+            <ArrowLeft size={24} />
+          </Link>
+          <div>
+            <h1 className="text-lg font-bold text-gray-900 dark:text-white leading-tight">{project.name}</h1>
+            <p className="text-xs text-gray-500 dark:text-gray-400">{project.description || t('ProjectDescription')}</p>
+          </div>
         </div>
+        
+        <button
+          onClick={() => setIsMenuOpen(!isMenuOpen)}
+          className={`p-2 rounded-full transition-all ${
+            isMenuOpen ? 'bg-gray-100 dark:bg-gray-800 rotate-45' : 'hover:bg-gray-100 dark:hover:bg-gray-800'
+          }`}
+        >
+          <Plus size={24} className="text-gray-900 dark:text-white" />
+        </button>
       </div>
+
+      {/* Dropdown Menu for Adding Items */}
+      <AnimatePresence>
+        {isMenuOpen && (
+          <>
+            <motion.div
+              key="backdrop"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              onClick={() => setIsMenuOpen(false)}
+              className="fixed inset-0 bg-black/20 backdrop-blur-[1px] z-30"
+            />
+            <div key="menu-items" className="fixed top-16 right-4 flex flex-col gap-3 z-40 items-end">
+              <motion.div
+                initial={{ opacity: 0, y: -10, scale: 0.9 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                exit={{ opacity: 0, y: -10, scale: 0.9 }}
+                className="flex items-center gap-3 flex-row-reverse"
+              >
+                <button
+                  onClick={() => {
+                    setIsEnvModalOpen(true);
+                    setIsMenuOpen(false);
+                    startCamera();
+                  }}
+                  className="bg-orange-500 text-white p-3 rounded-full shadow-lg hover:bg-orange-600 transition-colors flex items-center gap-2 pr-4"
+                >
+                  <Sun size={20} />
+                  <span className="text-sm font-medium">{t('AmbientLight')}</span>
+                </button>
+              </motion.div>
+              <motion.div
+                initial={{ opacity: 0, y: -10, scale: 0.9 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                exit={{ opacity: 0, y: -10, scale: 0.9 }}
+                transition={{ delay: 0.05 }}
+                className="flex items-center gap-3 flex-row-reverse"
+              >
+                <button
+                  onClick={() => {
+                    setIsModalOpen(true);
+                    setIsMenuOpen(false);
+                  }}
+                  className="bg-pink-500 text-white p-3 rounded-full shadow-lg hover:bg-pink-600 transition-colors flex items-center gap-2 pr-4"
+                >
+                  <Plus size={20} />
+                  <span className="text-sm font-medium">{t('Cosmetics')}</span>
+                </button>
+              </motion.div>
+            </div>
+          </>
+        )}
+      </AnimatePresence>
+
 
       {/* Item List */}
       <div className="p-4 space-y-4">
@@ -358,7 +424,7 @@ export default function ProjectDetail() {
       </div>
 
       {/* Big Smart Light Button */}
-      <div className="fixed bottom-24 left-0 right-0 px-6 z-30">
+      <div className="fixed bottom-8 left-0 right-0 px-6 z-30">
         <button
           onClick={() => setIsSmartLightModalOpen(true)}
           className="w-full bg-gradient-to-r from-blue-600 to-purple-600 text-white py-4 rounded-2xl shadow-lg hover:shadow-xl transition-all active:scale-95 flex items-center justify-center gap-3 font-bold text-lg"
@@ -367,71 +433,6 @@ export default function ProjectDetail() {
           {t('SmartLight')}
         </button>
       </div>
-
-      {/* Floating Action Menu for Adding Items */}
-      <AnimatePresence>
-        {isMenuOpen && (
-          <>
-            <motion.div
-              key="backdrop"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              onClick={() => setIsMenuOpen(false)}
-              className="fixed inset-0 bg-black/20 backdrop-blur-[1px] z-30"
-            />
-            <div key="menu-items" className="fixed bottom-48 right-6 flex flex-col gap-4 z-40 items-end">
-              <motion.div
-                initial={{ opacity: 0, y: 10, scale: 0.9 }}
-                animate={{ opacity: 1, y: 0, scale: 1 }}
-                exit={{ opacity: 0, y: 10, scale: 0.9 }}
-                className="flex items-center gap-2"
-              >
-                <span className="bg-black/75 text-white text-xs px-2 py-1 rounded backdrop-blur-sm">{t('AmbientLight')}</span>
-                <button
-                  onClick={() => {
-                    setIsEnvModalOpen(true);
-                    setIsMenuOpen(false);
-                    startCamera();
-                  }}
-                  className="bg-orange-500 text-white p-3 rounded-full shadow-lg hover:bg-orange-600 transition-colors"
-                >
-                  <Sun size={20} />
-                </button>
-              </motion.div>
-              <motion.div
-                initial={{ opacity: 0, y: 10, scale: 0.9 }}
-                animate={{ opacity: 1, y: 0, scale: 1 }}
-                exit={{ opacity: 0, y: 10, scale: 0.9 }}
-                transition={{ delay: 0.05 }}
-                className="flex items-center gap-2"
-              >
-                <span className="bg-black/75 text-white text-xs px-2 py-1 rounded backdrop-blur-sm">{t('Cosmetics')}</span>
-                <button
-                  onClick={() => {
-                    setIsModalOpen(true);
-                    setIsMenuOpen(false);
-                  }}
-                  className="bg-pink-500 text-white p-3 rounded-full shadow-lg hover:bg-pink-600 transition-colors"
-                >
-                  <Plus size={20} />
-                </button>
-              </motion.div>
-            </div>
-          </>
-        )}
-      </AnimatePresence>
-
-      <motion.button
-        whileHover={{ scale: 1.05 }}
-        whileTap={{ scale: 0.95 }}
-        onClick={() => setIsMenuOpen(!isMenuOpen)}
-        className={`fixed bottom-40 right-6 p-3 rounded-full shadow-lg transition-all z-40 ${
-          isMenuOpen ? 'bg-gray-800 text-white rotate-45' : 'bg-gray-200 dark:bg-gray-800 text-gray-700 dark:text-gray-300'
-        }`}
-      >
-        <Plus size={20} />
-      </motion.button>
 
       {/* Cosmetic Modal */}
       <AnimatePresence>
