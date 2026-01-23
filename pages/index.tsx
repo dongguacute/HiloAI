@@ -1,7 +1,8 @@
 import React, { useState, useRef } from 'react';
-import { Plus, X, Trash2, Camera, Upload, Sun, ChevronDown } from 'lucide-react';
+import { Plus, X, Trash2, Camera, Upload, Sun, ChevronDown, Sparkles, Zap, Maximize2 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { analyzeImage, LightAnalysisResult } from '../utils/lightAnalysis';
+import { calculateOptimalLight } from '../utils/smartLight';
 
 interface CosmeticItem {
   type: 'cosmetic';
@@ -110,7 +111,15 @@ export default function Home() {
   const [items, setItems] = useState<Item[]>([]);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isEnvModalOpen, setIsEnvModalOpen] = useState(false);
+  const [isSmartLightModalOpen, setIsSmartLightModalOpen] = useState(false);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+
+  // Smart Light State
+  const [selectedCosmeticId, setSelectedCosmeticId] = useState<string>('');
+  const [selectedEnvId, setSelectedEnvId] = useState<string>('');
+  const [isFullScreenLight, setIsFullScreenLight] = useState(false);
+  const [smartLightColor, setSmartLightColor] = useState('#FFFFFF');
+  const [smartLightInfo, setSmartLightInfo] = useState('');
 
   // Cosmetic Form State
   const [name, setName] = useState('');
@@ -232,6 +241,23 @@ export default function Home() {
     stopCamera();
   };
 
+  const handleStartSmartLight = () => {
+    const cosmetic = items.find(i => i.id === selectedCosmeticId && i.type === 'cosmetic') as CosmeticItem;
+    const env = items.find(i => i.id === selectedEnvId && i.type === 'environment') as EnvironmentItem;
+
+    if (cosmetic && env) {
+      const result = calculateOptimalLight(
+        env.params.colorTemperature,
+        env.params.brightness,
+        cosmetic.color
+      );
+      setSmartLightColor(result.color);
+      setSmartLightInfo(result.description);
+      setIsFullScreenLight(true);
+      setIsSmartLightModalOpen(false);
+    }
+  };
+
   const handleDelete = (id: string) => {
     setItems((prev) => prev.filter((item) => item.id !== id));
   };
@@ -311,6 +337,24 @@ export default function Home() {
               initial={{ opacity: 0, y: 10, scale: 0.9 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: 10, scale: 0.9 }}
+              className="flex items-center gap-2"
+            >
+              <span className="bg-black/75 text-white text-xs px-2 py-1 rounded backdrop-blur-sm">智能补光</span>
+              <button
+                onClick={() => {
+                  setIsSmartLightModalOpen(true);
+                  setIsMenuOpen(false);
+                }}
+                className="bg-purple-500 text-white p-3 rounded-full shadow-lg hover:bg-purple-600 transition-colors"
+              >
+                <Sparkles size={20} />
+              </button>
+            </motion.div>
+            <motion.div
+              initial={{ opacity: 0, y: 10, scale: 0.9 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: 10, scale: 0.9 }}
+              transition={{ delay: 0.05 }}
               className="flex items-center gap-2"
             >
               <span className="bg-black/75 text-white text-xs px-2 py-1 rounded backdrop-blur-sm">环境光</span>
@@ -629,6 +673,131 @@ export default function Home() {
               </div>
             </motion.div>
           </>
+        )}
+      </AnimatePresence>
+
+      {/* Smart Light Modal */}
+      <AnimatePresence>
+        {isSmartLightModalOpen && (
+          <>
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              onClick={() => setIsSmartLightModalOpen(false)}
+              className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50"
+            />
+            <motion.div
+              initial={{ opacity: 0, scale: 0.95, y: 20 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.95, y: 20 }}
+              className="fixed left-4 right-4 bottom-24 md:left-auto md:right-6 md:w-96 bg-white dark:bg-gray-900 rounded-2xl shadow-xl z-50 p-6 border border-gray-100 dark:border-gray-800"
+            >
+              <div className="flex justify-between items-center mb-4">
+                <h2 className="text-xl font-bold text-gray-900 dark:text-white flex items-center gap-2">
+                  <Sparkles className="text-purple-500" size={24} />
+                  智能补光
+                </h2>
+                <button
+                  onClick={() => setIsSmartLightModalOpen(false)}
+                  className="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300"
+                >
+                  <X size={24} />
+                </button>
+              </div>
+
+              <div className="space-y-4">
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                    选择化妆品
+                  </label>
+                  <div className="relative">
+                    <select
+                      value={selectedCosmeticId}
+                      onChange={(e) => setSelectedCosmeticId(e.target.value)}
+                      className="w-full appearance-none px-4 py-2 rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 focus:outline-none focus:ring-2 focus:ring-purple-500"
+                    >
+                      <option value="">请选择...</option>
+                      {items.filter(i => i.type === 'cosmetic').map(item => (
+                        <option key={item.id} value={item.id}>
+                          {item.name} ({item.type === 'cosmetic' ? item.shade : ''})
+                        </option>
+                      ))}
+                    </select>
+                    <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none" size={16} />
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                    选择目标环境
+                  </label>
+                  <div className="relative">
+                    <select
+                      value={selectedEnvId}
+                      onChange={(e) => setSelectedEnvId(e.target.value)}
+                      className="w-full appearance-none px-4 py-2 rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 focus:outline-none focus:ring-2 focus:ring-purple-500"
+                    >
+                      <option value="">请选择...</option>
+                      {items.filter(i => i.type === 'environment').map(item => (
+                        <option key={item.id} value={item.id}>
+                          {item.name}
+                        </option>
+                      ))}
+                    </select>
+                    <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none" size={16} />
+                  </div>
+                </div>
+
+                <div className="bg-purple-50 dark:bg-purple-900/20 p-4 rounded-xl text-sm text-purple-700 dark:text-purple-300">
+                  <p className="flex gap-2">
+                    <Zap size={16} className="flex-shrink-0 mt-0.5" />
+                    算法将分析环境光参数与化妆品色号，计算出最佳屏幕补光色温，还原自然光效。
+                  </p>
+                </div>
+
+                <button
+                  onClick={handleStartSmartLight}
+                  disabled={!selectedCosmeticId || !selectedEnvId}
+                  className="w-full bg-purple-600 text-white py-3 rounded-xl font-medium hover:bg-purple-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+                >
+                  <Maximize2 size={20} />
+                  启动全屏补光
+                </button>
+              </div>
+            </motion.div>
+          </>
+        )}
+      </AnimatePresence>
+
+      {/* Full Screen Light Overlay */}
+      <AnimatePresence>
+        {isFullScreenLight && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-[100] flex flex-col items-center justify-center transition-colors duration-1000"
+            style={{ backgroundColor: smartLightColor }}
+          >
+            <div className="absolute top-8 left-0 right-0 text-center px-4 pointer-events-none">
+              <motion.div
+                initial={{ y: -20, opacity: 0 }}
+                animate={{ y: 0, opacity: 1 }}
+                transition={{ delay: 0.5 }}
+                className="inline-block bg-black/20 backdrop-blur-md text-white/90 px-6 py-3 rounded-full text-sm font-medium shadow-lg"
+              >
+                {smartLightInfo}
+              </motion.div>
+            </div>
+            
+            <button
+              onClick={() => setIsFullScreenLight(false)}
+              className="absolute bottom-12 bg-white/20 hover:bg-white/30 backdrop-blur-md text-white p-4 rounded-full transition-all hover:scale-110 active:scale-95 shadow-lg border border-white/20"
+            >
+              <X size={32} />
+            </button>
+          </motion.div>
         )}
       </AnimatePresence>
     </div>
