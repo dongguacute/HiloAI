@@ -1,7 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { useRouter } from 'next/router';
 import { useTranslation } from 'react-i18next';
-import { Plus, X, Trash2, Camera, Upload, Sun, ChevronDown, Sparkles, Zap, Maximize2, ArrowLeft, Check } from 'lucide-react';
+import { Plus, X, Trash2, Camera, Upload, Sun, ChevronDown, Sparkles, Zap, Maximize2, ArrowLeft, Check, RefreshCw } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { analyzeImage, LightAnalysisResult } from '../../utils/lightAnalysis';
 import { calculateOptimalLight } from '../../utils/smartLight';
@@ -123,6 +123,7 @@ export default function ProjectDetail() {
   const [envResult, setEnvResult] = useState<LightAnalysisResult | null>(null);
   const [thumbnail, setThumbnail] = useState<string | null>(null);
   const [isCameraActive, setIsCameraActive] = useState(false);
+  const [facingMode, setFacingMode] = useState<'user' | 'environment'>('environment');
   const videoRef = useRef<HTMLVideoElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
@@ -151,9 +152,16 @@ export default function ProjectDetail() {
     }
   };
 
-  const startCamera = async () => {
+  const startCamera = async (modeOverride?: 'user' | 'environment') => {
+    const mode = modeOverride || facingMode;
+
+    if (videoRef.current && videoRef.current.srcObject) {
+      const stream = videoRef.current.srcObject as MediaStream;
+      stream.getTracks().forEach(track => track.stop());
+    }
+
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+      const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: mode } });
       if (videoRef.current) {
         videoRef.current.srcObject = stream;
         setIsCameraActive(true);
@@ -161,7 +169,14 @@ export default function ProjectDetail() {
     } catch (err) {
       console.error('Error accessing camera:', err);
       alert(t('CameraPermissionError'));
+      setIsCameraActive(false);
     }
+  };
+
+  const toggleCamera = () => {
+    const newMode = facingMode === 'environment' ? 'user' : 'environment';
+    setFacingMode(newMode);
+    startCamera(newMode);
   };
 
   const stopCamera = () => {
@@ -632,11 +647,21 @@ export default function ProjectDetail() {
                   {thumbnail && !isCameraActive && (
                     <img src={thumbnail} alt="Preview" className="absolute inset-0 w-full h-full object-cover" />
                   )}
+
+                  {isCameraActive && (
+                    <button 
+                      onClick={toggleCamera}
+                      className="absolute top-2 right-2 p-2 bg-black/50 text-white rounded-full hover:bg-black/70 transition-colors z-10"
+                      title={t('SwitchCamera')}
+                    >
+                      <RefreshCw size={20} />
+                    </button>
+                  )}
                 </div>
 
                 <div className="grid grid-cols-2 gap-3">
                   <button
-                    onClick={isCameraActive ? captureImage : startCamera}
+                    onClick={() => isCameraActive ? captureImage() : startCamera()}
                     className="flex items-center justify-center gap-2 bg-blue-600 text-white py-2 px-4 rounded-lg hover:bg-blue-700 transition-colors"
                   >
                     <Camera size={18} />
