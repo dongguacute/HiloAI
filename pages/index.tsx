@@ -1,4 +1,5 @@
 import React, { useState, useRef } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Plus, X, Trash2, Camera, Upload, Sun, ChevronDown, Sparkles, Zap, Maximize2 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { analyzeImage, LightAnalysisResult } from '../utils/lightAnalysis';
@@ -24,11 +25,11 @@ interface EnvironmentItem {
 type Item = CosmeticItem | EnvironmentItem;
 
 const CATEGORIES = [
-  { id: 'foundation', name: '粉底' },
-  { id: 'lipstick', name: '口红' },
-  { id: 'eyeshadow', name: '眼影' },
-  { id: 'blush', name: '腮红' },
-  { id: 'other', name: '其他' },
+  { id: 'foundation', name: 'Foundation' },
+  { id: 'lipstick', name: 'Lipstick' },
+  { id: 'eyeshadow', name: 'Eyeshadow' },
+  { id: 'blush', name: 'Blush' },
+  { id: 'other', name: 'Other' },
 ];
 
 // Comprehensive foundation shade presets
@@ -108,6 +109,7 @@ const PRESETS: Record<string, { color: string; name: string }[]> = {
 };
 
 export default function Home() {
+  const { t } = useTranslation();
   const [items, setItems] = useState<Item[]>([]);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isEnvModalOpen, setIsEnvModalOpen] = useState(false);
@@ -144,7 +146,7 @@ export default function Home() {
       }
     } catch (err) {
       console.error('Error accessing camera:', err);
-      alert('无法访问摄像头，请检查权限');
+      alert(t('CameraPermissionError'));
     }
   };
 
@@ -267,8 +269,8 @@ export default function Home() {
       <div className="p-4 space-y-4">
         {items.length === 0 ? (
           <div className="flex flex-col items-center justify-center h-[60vh] text-gray-400">
-            <p>暂无化妆品记录</p>
-            <p className="text-sm">点击右下角按钮添加</p>
+            <p>{t('NoCosmetics')}</p>
+            <p className="text-sm">{t('ClickToAdd')}</p>
           </div>
         ) : (
           <div className="grid gap-4 grid-cols-1 md:grid-cols-2 lg:grid-cols-3">
@@ -338,7 +340,7 @@ export default function Home() {
               exit={{ opacity: 0, y: 10, scale: 0.9 }}
               className="flex items-center gap-2"
             >
-              <span className="bg-black/75 text-white text-xs px-2 py-1 rounded backdrop-blur-sm">智能补光</span>
+              <span className="bg-black/75 text-white text-xs px-2 py-1 rounded backdrop-blur-sm">{t('SmartLight')}</span>
               <button
                 onClick={() => {
                   setIsSmartLightModalOpen(true);
@@ -356,7 +358,7 @@ export default function Home() {
               transition={{ delay: 0.05 }}
               className="flex items-center gap-2"
             >
-              <span className="bg-black/75 text-white text-xs px-2 py-1 rounded backdrop-blur-sm">环境光</span>
+              <span className="bg-black/75 text-white text-xs px-2 py-1 rounded backdrop-blur-sm">{t('AmbientLight')}</span>
               <button
                 onClick={() => {
                   setIsEnvModalOpen(true);
@@ -375,7 +377,7 @@ export default function Home() {
               transition={{ delay: 0.05 }}
               className="flex items-center gap-2"
             >
-              <span className="bg-black/75 text-white text-xs px-2 py-1 rounded backdrop-blur-sm">化妆品</span>
+              <span className="bg-black/75 text-white text-xs px-2 py-1 rounded backdrop-blur-sm">{t('Cosmetics')}</span>
               <button
                 onClick={() => {
                   setIsModalOpen(true);
@@ -419,7 +421,7 @@ export default function Home() {
               className="fixed left-4 right-4 bottom-24 md:left-auto md:right-6 md:w-96 bg-white dark:bg-gray-900 rounded-2xl shadow-xl z-50 p-6 border border-gray-100 dark:border-gray-800"
             >
               <div className="flex justify-between items-center mb-4">
-                <h2 className="text-xl font-bold text-gray-900 dark:text-white">添加化妆品</h2>
+                <h2 className="text-xl font-bold text-gray-900 dark:text-white">{t('AddCosmetic')}</h2>
                 <button
                   onClick={() => setIsModalOpen(false)}
                   className="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300"
@@ -431,7 +433,7 @@ export default function Home() {
               <form onSubmit={handleAddCosmetic} className="space-y-4">
                 <div>
                   <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                    分类
+                    {t('Category')}
                   </label>
                   <div className="grid grid-cols-5 gap-2">
                     {CATEGORIES.map((cat) => (
@@ -445,7 +447,7 @@ export default function Home() {
                             : 'bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-300 border-gray-200 dark:border-gray-700 hover:border-blue-500'
                         }`}
                       >
-                        {cat.name}
+                        {t(cat.name)}
                       </button>
                     ))}
                   </div>
@@ -453,13 +455,13 @@ export default function Home() {
 
                 <div>
                   <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                    名称
+                    {t('Name')}
                   </label>
                   <input
                     type="text"
                     value={name}
                     onChange={(e) => setName(e.target.value)}
-                    placeholder="请输入名称"
+                    placeholder={t('EnterName')}
                     className="w-full px-4 py-2 rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 focus:outline-none focus:ring-2 focus:ring-blue-500"
                     autoFocus
                   />
@@ -468,8 +470,8 @@ export default function Home() {
                 {PRESETS[category] ? (
                   <div>
                     <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                      选择色号
-                    </label>
+                        {t('SelectShade')}
+                      </label>
                     <div className="grid grid-cols-6 gap-2 max-h-48 overflow-y-auto p-1">
                       {PRESETS[category].map((s) => (
                         <button
@@ -498,7 +500,7 @@ export default function Home() {
                         type="text"
                         value={shade}
                         onChange={(e) => setShade(e.target.value)}
-                        placeholder="或手动输入色号名称"
+                        placeholder={t('OrEnterShadeName')}
                         className="flex-1 px-4 py-2 rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm"
                       />
                       <input
@@ -506,28 +508,29 @@ export default function Home() {
                         value={color}
                         onChange={(e) => setColor(e.target.value)}
                         className="w-10 h-10 p-1 rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 cursor-pointer"
-                        title="自定义颜色"
+                        title={t('CustomColor')}
                       />
                     </div>
                   </div>
                 ) : (
                   <div>
                     <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                      色号
+                      {t('Shade')}
                     </label>
                     <div className="flex gap-4">
                       <input
                         type="text"
                         value={shade}
                         onChange={(e) => setShade(e.target.value)}
-                        placeholder="请输入色号"
+                        placeholder={t('EnterShade')}
                         className="flex-1 px-4 py-2 rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 focus:outline-none focus:ring-2 focus:ring-blue-500"
                       />
                       <input
                         type="color"
                         value={color}
                         onChange={(e) => setColor(e.target.value)}
-                        className="w-12 h-10 p-1 rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 cursor-pointer"
+                        className="w-10 h-10 p-1 rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 cursor-pointer"
+                        title={t('CustomColor')}
                       />
                     </div>
                   </div>
@@ -537,7 +540,7 @@ export default function Home() {
                   disabled={!name.trim() || !shade.trim()}
                   className="w-full bg-blue-600 text-white py-3 rounded-xl font-medium hover:bg-blue-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                 >
-                  确认添加
+                  {t('ConfirmAdd')}
                 </button>
               </form>
             </motion.div>
@@ -566,7 +569,7 @@ export default function Home() {
               className="fixed left-4 right-4 bottom-24 md:left-auto md:right-6 md:w-96 bg-white dark:bg-gray-900 rounded-2xl shadow-xl z-50 p-6 border border-gray-100 dark:border-gray-800 max-h-[80vh] overflow-y-auto"
             >
               <div className="flex justify-between items-center mb-4">
-                <h2 className="text-xl font-bold text-gray-900 dark:text-white">采集环境光</h2>
+                <h2 className="text-xl font-bold text-gray-900 dark:text-white">{t('CaptureAmbientLight')}</h2>
                 <button
                   onClick={() => {
                     setIsEnvModalOpen(false);
@@ -591,7 +594,7 @@ export default function Home() {
                   {!isCameraActive && !thumbnail && (
                     <div className="text-gray-500 flex flex-col items-center">
                       <Camera size={32} className="mb-2" />
-                      <span className="text-sm">点击下方按钮开启摄像头</span>
+                      <span className="text-sm">{t('ClickToStartCamera')}</span>
                     </div>
                   )}
 
@@ -606,11 +609,11 @@ export default function Home() {
                     className="flex items-center justify-center gap-2 bg-blue-600 text-white py-2 px-4 rounded-lg hover:bg-blue-700 transition-colors"
                   >
                     <Camera size={18} />
-                    {isCameraActive ? '拍照' : '开启摄像头'}
+                    {isCameraActive ? t('TakePhoto') : t('StartCamera')}
                   </button>
                   <label className="flex items-center justify-center gap-2 bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 py-2 px-4 rounded-lg hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors cursor-pointer">
                     <Upload size={18} />
-                    上传照片
+                    {t('UploadImage')}
                     <input type="file" accept="image/*" onChange={handleFileUpload} className="hidden" />
                   </label>
                 </div>
@@ -618,29 +621,29 @@ export default function Home() {
                 {envResult && (
                   <div className="bg-gray-50 dark:bg-gray-800 p-4 rounded-xl space-y-3">
                     <h3 className="font-medium text-gray-900 dark:text-white border-b border-gray-200 dark:border-gray-700 pb-2">
-                      分析结果
+                      {t('AnalysisResult')}
                     </h3>
                     <div className="grid grid-cols-2 gap-4 text-sm">
                       <div>
-                        <span className="text-gray-500 dark:text-gray-400 block text-xs">色温</span>
+                        <span className="text-gray-500 dark:text-gray-400 block text-xs">{t('AnalysisResultFields.ColorTemperature')}</span>
                         <span className="font-semibold">{envResult.colorTemperature} K</span>
                       </div>
                       <div>
-                        <span className="text-gray-500 dark:text-gray-400 block text-xs">亮度 (est)</span>
+                        <span className="text-gray-500 dark:text-gray-400 block text-xs">{t('AnalysisResultFields.Brightness')}</span>
                         <span className="font-semibold">{envResult.brightness} Lux</span>
                       </div>
                       <div>
-                        <span className="text-gray-500 dark:text-gray-400 block text-xs">阴影占比</span>
+                        <span className="text-gray-500 dark:text-gray-400 block text-xs">{t('AnalysisResultFields.ShadowDistribution')}</span>
                         <span className="font-semibold">{envResult.shadowDistribution.shadows}%</span>
                       </div>
                       <div>
-                        <span className="text-gray-500 dark:text-gray-400 block text-xs">主导光谱</span>
+                        <span className="text-gray-500 dark:text-gray-400 block text-xs">{t('AnalysisResultFields.DominantSpectrum')}</span>
                         <span className="font-semibold text-blue-500">{envResult.spectralPeak.dominant} Channel</span>
                       </div>
                     </div>
                     <div className="pt-2">
                       <details className="text-xs text-gray-500">
-                        <summary className="cursor-pointer hover:text-blue-500">查看完整 JSON</summary>
+                        <summary className="cursor-pointer hover:text-blue-500">{t('ViewFullJSON')}</summary>
                         <pre className="mt-2 p-2 bg-gray-100 dark:bg-gray-900 rounded overflow-x-auto">
                           {JSON.stringify(envResult, null, 2)}
                         </pre>
@@ -651,13 +654,13 @@ export default function Home() {
 
                 <div>
                   <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                    环境名称
+                    {t('EnvironmentName')}
                   </label>
                   <input
                     type="text"
                     value={envName}
                     onChange={(e) => setEnvName(e.target.value)}
-                    placeholder="例如：卧室清晨自然光"
+                    placeholder={t('EnvironmentNamePlaceholder')}
                     className="w-full px-4 py-2 rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 focus:outline-none focus:ring-2 focus:ring-blue-500"
                   />
                 </div>
@@ -667,7 +670,7 @@ export default function Home() {
                   disabled={!envResult || !envName.trim()}
                   className="w-full bg-blue-600 text-white py-3 rounded-xl font-medium hover:bg-blue-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                 >
-                  保存环境参数
+                  {t('SaveEnvironmentParams')}
                 </button>
               </div>
             </motion.div>
@@ -695,7 +698,7 @@ export default function Home() {
               <div className="flex justify-between items-center mb-4">
                 <h2 className="text-xl font-bold text-gray-900 dark:text-white flex items-center gap-2">
                   <Sparkles className="text-purple-500" size={24} />
-                  智能补光
+                  {t('SmartLight')}
                 </h2>
                 <button
                   onClick={() => setIsSmartLightModalOpen(false)}
@@ -708,7 +711,7 @@ export default function Home() {
               <div className="space-y-4">
                 <div>
                   <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                    选择化妆品 (可选)
+                    {t('SelectCosmetic')}
                   </label>
                   <div className="relative">
                     <select
@@ -716,7 +719,7 @@ export default function Home() {
                       onChange={(e) => setSelectedCosmeticId(e.target.value)}
                       className="w-full appearance-none px-4 py-2 rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 focus:outline-none focus:ring-2 focus:ring-purple-500"
                     >
-                      <option value="">无 (仅环境补光)</option>
+                      <option value="">{t('NoneAmbientOnly')}</option>
                       {items.filter(i => i.type === 'cosmetic').map(item => (
                         <option key={item.id} value={item.id}>
                           {item.name} ({item.type === 'cosmetic' ? item.shade : ''})
@@ -729,7 +732,7 @@ export default function Home() {
 
                 <div>
                   <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                    选择目标环境
+                    {t('SelectEnvironment')}
                   </label>
                   <div className="relative">
                     <select
@@ -737,7 +740,7 @@ export default function Home() {
                       onChange={(e) => setSelectedEnvId(e.target.value)}
                       className="w-full appearance-none px-4 py-2 rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 focus:outline-none focus:ring-2 focus:ring-purple-500"
                     >
-                      <option value="">请选择...</option>
+                      <option value="">{t('PleaseSelect')}</option>
                       {items.filter(i => i.type === 'environment').map(item => (
                         <option key={item.id} value={item.id}>
                           {item.name}
@@ -751,7 +754,7 @@ export default function Home() {
                 <div className="bg-purple-50 dark:bg-purple-900/20 p-4 rounded-xl text-sm text-purple-700 dark:text-purple-300">
                   <p className="flex gap-2">
                     <Zap size={16} className="flex-shrink-0 mt-0.5" />
-                    算法将分析环境光参数与化妆品色号，计算出最佳屏幕补光色温，还原自然光效。
+                    {t('SmartLightDescription')}
                   </p>
                 </div>
 
@@ -761,7 +764,7 @@ export default function Home() {
                   className="w-full bg-purple-600 text-white py-3 rounded-xl font-medium hover:bg-purple-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
                 >
                   <Maximize2 size={20} />
-                  启动全屏补光
+                  {t('StartFullScreenLight')}
                 </button>
               </div>
             </motion.div>
