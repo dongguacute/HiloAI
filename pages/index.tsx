@@ -1,14 +1,26 @@
-import React, { useState } from 'react';
-import { Plus, X, Trash2 } from 'lucide-react';
+import React, { useState, useRef } from 'react';
+import { Plus, X, Trash2, Camera, Upload, Sun, ChevronDown } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
+import { analyzeImage, LightAnalysisResult } from '../utils/lightAnalysis';
 
 interface CosmeticItem {
+  type: 'cosmetic';
   id: string;
   name: string;
   category: string;
   shade: string;
   color: string;
 }
+
+interface EnvironmentItem {
+  type: 'environment';
+  id: string;
+  name: string; // e.g., "Living Room Morning"
+  params: LightAnalysisResult;
+  thumbnail?: string;
+}
+
+type Item = CosmeticItem | EnvironmentItem;
 
 const CATEGORIES = [
   { id: 'foundation', name: '粉底' },
@@ -95,18 +107,97 @@ const PRESETS: Record<string, { color: string; name: string }[]> = {
 };
 
 export default function Home() {
-  const [items, setItems] = useState<CosmeticItem[]>([]);
+  const [items, setItems] = useState<Item[]>([]);
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [isEnvModalOpen, setIsEnvModalOpen] = useState(false);
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
+
+  // Cosmetic Form State
   const [name, setName] = useState('');
   const [category, setCategory] = useState(CATEGORIES[0].id);
   const [shade, setShade] = useState('');
   const [color, setColor] = useState('#FF0000');
 
-  const handleAdd = (e: React.FormEvent) => {
+  // Environment Form State
+  const [envName, setEnvName] = useState('');
+  const [envResult, setEnvResult] = useState<LightAnalysisResult | null>(null);
+  const [thumbnail, setThumbnail] = useState<string | null>(null);
+  const [isCameraActive, setIsCameraActive] = useState(false);
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+
+  const startCamera = async () => {
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+      if (videoRef.current) {
+        videoRef.current.srcObject = stream;
+        setIsCameraActive(true);
+      }
+    } catch (err) {
+      console.error('Error accessing camera:', err);
+      alert('无法访问摄像头，请检查权限');
+    }
+  };
+
+  const stopCamera = () => {
+    if (videoRef.current && videoRef.current.srcObject) {
+      const stream = videoRef.current.srcObject as MediaStream;
+      stream.getTracks().forEach(track => track.stop());
+      videoRef.current.srcObject = null;
+      setIsCameraActive(false);
+    }
+  };
+
+  const captureImage = () => {
+    if (videoRef.current && canvasRef.current) {
+      const video = videoRef.current;
+      const canvas = canvasRef.current;
+      const context = canvas.getContext('2d');
+      if (context) {
+        canvas.width = video.videoWidth;
+        canvas.height = video.videoHeight;
+        context.drawImage(video, 0, 0, canvas.width, canvas.height);
+        
+        const result = analyzeImage(canvas, context);
+        setEnvResult(result);
+        setThumbnail(canvas.toDataURL('image/jpeg', 0.5));
+        stopCamera();
+      }
+    }
+  };
+
+  const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onload = (event) => {
+        const img = new Image();
+        img.onload = () => {
+          if (canvasRef.current) {
+            const canvas = canvasRef.current;
+            const ctx = canvas.getContext('2d');
+            if (ctx) {
+              canvas.width = img.width;
+              canvas.height = img.height;
+              ctx.drawImage(img, 0, 0);
+              const result = analyzeImage(canvas, ctx);
+              setEnvResult(result);
+              setThumbnail(canvas.toDataURL('image/jpeg', 0.5));
+            }
+          }
+        };
+        img.src = event.target?.result as string;
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
+  const handleAddCosmetic = (e: React.FormEvent) => {
     e.preventDefault();
     if (!name.trim() || !shade.trim()) return;
 
     const newItem: CosmeticItem = {
+      type: 'cosmetic',
       id: Date.now().toString(),
       name,
       category,
@@ -120,6 +211,25 @@ export default function Home() {
     setShade('');
     setColor('#FF0000');
     setIsModalOpen(false);
+  };
+
+  const handleAddEnvironment = () => {
+    if (!envName.trim() || !envResult) return;
+
+    const newItem: EnvironmentItem = {
+      type: 'environment',
+      id: Date.now().toString(),
+      name: envName,
+      params: envResult,
+      thumbnail: thumbnail || undefined
+    };
+
+    setItems((prev) => [...prev, newItem]);
+    setEnvName('');
+    setEnvResult(null);
+    setThumbnail(null);
+    setIsEnvModalOpen(false);
+    stopCamera();
   };
 
   const handleDelete = (id: string) => {
@@ -145,21 +255,42 @@ export default function Home() {
                 exit={{ opacity: 0, scale: 0.95 }}
                 className="bg-white dark:bg-gray-900 p-4 rounded-xl shadow-sm border border-gray-100 dark:border-gray-800 flex justify-between items-center"
               >
-                <div className="flex items-center gap-4">
-                  <div 
-                    className="w-8 h-8 rounded-full border border-gray-200 dark:border-gray-700 shadow-sm"
-                    style={{ backgroundColor: item.color }}
-                  />
-                  <div>
-                    <h3 className="font-semibold text-lg text-gray-900 dark:text-white">{item.name}</h3>
-                    <div className="flex items-center gap-2 text-sm text-gray-500 dark:text-gray-400">
-                      <span className="px-2 py-0.5 rounded-full bg-gray-100 dark:bg-gray-800 text-xs">
-                        {CATEGORIES.find(c => c.id === item.category)?.name}
-                      </span>
-                      <span>{item.shade}</span>
+                {item.type === 'cosmetic' ? (
+                  <div className="flex items-center gap-4">
+                    <div 
+                      className="w-8 h-8 rounded-full border border-gray-200 dark:border-gray-700 shadow-sm"
+                      style={{ backgroundColor: item.color }}
+                    />
+                    <div>
+                      <h3 className="font-semibold text-lg text-gray-900 dark:text-white">{item.name}</h3>
+                      <div className="flex items-center gap-2 text-sm text-gray-500 dark:text-gray-400">
+                        <span className="px-2 py-0.5 rounded-full bg-gray-100 dark:bg-gray-800 text-xs">
+                          {CATEGORIES.find(c => c.id === item.category)?.name}
+                        </span>
+                        <span>{item.shade}</span>
+                      </div>
                     </div>
                   </div>
-                </div>
+                ) : (
+                  <div className="flex items-center gap-4">
+                    <div className="w-12 h-12 rounded-lg bg-gray-100 dark:bg-gray-800 overflow-hidden flex-shrink-0 border border-gray-200 dark:border-gray-700">
+                      {item.thumbnail ? (
+                        <img src={item.thumbnail} alt={item.name} className="w-full h-full object-cover" />
+                      ) : (
+                        <div className="w-full h-full flex items-center justify-center text-gray-400">
+                          <Sun size={20} />
+                        </div>
+                      )}
+                    </div>
+                    <div>
+                      <h3 className="font-semibold text-lg text-gray-900 dark:text-white">{item.name}</h3>
+                      <div className="flex flex-col text-xs text-gray-500 dark:text-gray-400">
+                        <span>{item.params.colorTemperature}K | {item.params.brightness} Lux</span>
+                        <span className="text-[10px] font-mono mt-0.5 text-gray-400">JSON Ready</span>
+                      </div>
+                    </div>
+                  </div>
+                )}
                 <button
                   onClick={() => handleDelete(item.id)}
                   className="p-2 text-gray-400 hover:text-red-500 transition-colors"
@@ -172,17 +303,62 @@ export default function Home() {
         )}
       </div>
 
-      {/* Floating Action Button */}
+      {/* Floating Action Menu */}
+      <AnimatePresence>
+        {isMenuOpen && (
+          <div className="fixed bottom-48 right-6 flex flex-col gap-4 z-40 items-end">
+            <motion.div
+              initial={{ opacity: 0, y: 10, scale: 0.9 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: 10, scale: 0.9 }}
+              className="flex items-center gap-2"
+            >
+              <span className="bg-black/75 text-white text-xs px-2 py-1 rounded backdrop-blur-sm">环境光</span>
+              <button
+                onClick={() => {
+                  setIsEnvModalOpen(true);
+                  setIsMenuOpen(false);
+                  startCamera();
+                }}
+                className="bg-orange-500 text-white p-3 rounded-full shadow-lg hover:bg-orange-600 transition-colors"
+              >
+                <Sun size={20} />
+              </button>
+            </motion.div>
+            <motion.div
+              initial={{ opacity: 0, y: 10, scale: 0.9 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: 10, scale: 0.9 }}
+              transition={{ delay: 0.05 }}
+              className="flex items-center gap-2"
+            >
+              <span className="bg-black/75 text-white text-xs px-2 py-1 rounded backdrop-blur-sm">化妆品</span>
+              <button
+                onClick={() => {
+                  setIsModalOpen(true);
+                  setIsMenuOpen(false);
+                }}
+                className="bg-pink-500 text-white p-3 rounded-full shadow-lg hover:bg-pink-600 transition-colors"
+              >
+                <Plus size={20} />
+              </button>
+            </motion.div>
+          </div>
+        )}
+      </AnimatePresence>
+
       <motion.button
         whileHover={{ scale: 1.05 }}
         whileTap={{ scale: 0.95 }}
-        onClick={() => setIsModalOpen(true)}
-        className="fixed bottom-32 right-6 bg-blue-600 text-white p-4 rounded-full shadow-lg hover:bg-blue-700 transition-colors z-40"
+        onClick={() => setIsMenuOpen(!isMenuOpen)}
+        className={`fixed bottom-32 right-6 p-4 rounded-full shadow-lg transition-all z-40 ${
+          isMenuOpen ? 'bg-gray-800 text-white rotate-45' : 'bg-blue-600 text-white'
+        }`}
       >
         <Plus size={24} />
       </motion.button>
 
-      {/* Modal */}
+      {/* Cosmetic Modal */}
       <AnimatePresence>
         {isModalOpen && (
           <>
@@ -209,7 +385,7 @@ export default function Home() {
                 </button>
               </div>
 
-              <form onSubmit={handleAdd} className="space-y-4">
+              <form onSubmit={handleAddCosmetic} className="space-y-4">
                 <div>
                   <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
                     分类
@@ -321,6 +497,136 @@ export default function Home() {
                   确认添加
                 </button>
               </form>
+            </motion.div>
+          </>
+        )}
+      </AnimatePresence>
+
+      {/* Environment Modal */}
+      <AnimatePresence>
+        {isEnvModalOpen && (
+          <>
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              onClick={() => {
+                setIsEnvModalOpen(false);
+                stopCamera();
+              }}
+              className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50"
+            />
+            <motion.div
+              initial={{ opacity: 0, scale: 0.95, y: 20 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.95, y: 20 }}
+              className="fixed left-4 right-4 bottom-24 md:left-auto md:right-6 md:w-96 bg-white dark:bg-gray-900 rounded-2xl shadow-xl z-50 p-6 border border-gray-100 dark:border-gray-800 max-h-[80vh] overflow-y-auto"
+            >
+              <div className="flex justify-between items-center mb-4">
+                <h2 className="text-xl font-bold text-gray-900 dark:text-white">采集环境光</h2>
+                <button
+                  onClick={() => {
+                    setIsEnvModalOpen(false);
+                    stopCamera();
+                  }}
+                  className="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300"
+                >
+                  <X size={24} />
+                </button>
+              </div>
+
+              <div className="space-y-4">
+                <div className="relative aspect-video bg-black rounded-lg overflow-hidden flex items-center justify-center">
+                  <video
+                    ref={videoRef}
+                    autoPlay
+                    playsInline
+                    className={`absolute inset-0 w-full h-full object-cover ${!isCameraActive ? 'hidden' : ''}`}
+                  />
+                  <canvas ref={canvasRef} className="hidden" />
+                  
+                  {!isCameraActive && !thumbnail && (
+                    <div className="text-gray-500 flex flex-col items-center">
+                      <Camera size={32} className="mb-2" />
+                      <span className="text-sm">点击下方按钮开启摄像头</span>
+                    </div>
+                  )}
+
+                  {thumbnail && !isCameraActive && (
+                    <img src={thumbnail} alt="Preview" className="absolute inset-0 w-full h-full object-cover" />
+                  )}
+                </div>
+
+                <div className="grid grid-cols-2 gap-3">
+                  <button
+                    onClick={isCameraActive ? captureImage : startCamera}
+                    className="flex items-center justify-center gap-2 bg-blue-600 text-white py-2 px-4 rounded-lg hover:bg-blue-700 transition-colors"
+                  >
+                    <Camera size={18} />
+                    {isCameraActive ? '拍照' : '开启摄像头'}
+                  </button>
+                  <label className="flex items-center justify-center gap-2 bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 py-2 px-4 rounded-lg hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors cursor-pointer">
+                    <Upload size={18} />
+                    上传照片
+                    <input type="file" accept="image/*" onChange={handleFileUpload} className="hidden" />
+                  </label>
+                </div>
+
+                {envResult && (
+                  <div className="bg-gray-50 dark:bg-gray-800 p-4 rounded-xl space-y-3">
+                    <h3 className="font-medium text-gray-900 dark:text-white border-b border-gray-200 dark:border-gray-700 pb-2">
+                      分析结果
+                    </h3>
+                    <div className="grid grid-cols-2 gap-4 text-sm">
+                      <div>
+                        <span className="text-gray-500 dark:text-gray-400 block text-xs">色温</span>
+                        <span className="font-semibold">{envResult.colorTemperature} K</span>
+                      </div>
+                      <div>
+                        <span className="text-gray-500 dark:text-gray-400 block text-xs">亮度 (est)</span>
+                        <span className="font-semibold">{envResult.brightness} Lux</span>
+                      </div>
+                      <div>
+                        <span className="text-gray-500 dark:text-gray-400 block text-xs">阴影占比</span>
+                        <span className="font-semibold">{envResult.shadowDistribution.shadows}%</span>
+                      </div>
+                      <div>
+                        <span className="text-gray-500 dark:text-gray-400 block text-xs">主导光谱</span>
+                        <span className="font-semibold text-blue-500">{envResult.spectralPeak.dominant} Channel</span>
+                      </div>
+                    </div>
+                    <div className="pt-2">
+                      <details className="text-xs text-gray-500">
+                        <summary className="cursor-pointer hover:text-blue-500">查看完整 JSON</summary>
+                        <pre className="mt-2 p-2 bg-gray-100 dark:bg-gray-900 rounded overflow-x-auto">
+                          {JSON.stringify(envResult, null, 2)}
+                        </pre>
+                      </details>
+                    </div>
+                  </div>
+                )}
+
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                    环境名称
+                  </label>
+                  <input
+                    type="text"
+                    value={envName}
+                    onChange={(e) => setEnvName(e.target.value)}
+                    placeholder="例如：卧室清晨自然光"
+                    className="w-full px-4 py-2 rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  />
+                </div>
+
+                <button
+                  onClick={handleAddEnvironment}
+                  disabled={!envResult || !envName.trim()}
+                  className="w-full bg-blue-600 text-white py-3 rounded-xl font-medium hover:bg-blue-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                >
+                  保存环境参数
+                </button>
+              </div>
             </motion.div>
           </>
         )}
