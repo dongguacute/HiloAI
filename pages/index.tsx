@@ -17,7 +17,10 @@ export default function Home() {
 
   useEffect(() => {
     // Load projects on mount
-    setProjects(getProjects());
+    const timer = setTimeout(() => {
+      setProjects(getProjects());
+    }, 0);
+    return () => clearTimeout(timer);
   }, []);
 
   const handleCreateProject = (e: React.FormEvent) => {
@@ -44,7 +47,7 @@ export default function Home() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-black pb-24">
+    <div className="min-h-screen bg-gray-50 dark:bg-black pb-40">
       {/* Header */}
       <div className="bg-white/80 dark:bg-black/80 backdrop-blur-md sticky top-0 z-20 border-b border-gray-200 dark:border-gray-800 px-6 py-4">
         <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Hilo</h1>
@@ -120,7 +123,7 @@ export default function Home() {
           whileHover={{ scale: 1.05 }}
           whileTap={{ scale: 0.95 }}
           onClick={() => setIsCreateModalOpen(true)}
-          className="fixed bottom-8 right-8 w-14 h-14 bg-blue-600 text-white rounded-full shadow-lg flex items-center justify-center hover:bg-blue-700 transition-colors z-30"
+          className="fixed bottom-24 right-8 w-14 h-14 bg-blue-600 text-white rounded-full shadow-lg flex items-center justify-center hover:bg-blue-700 transition-colors z-30"
         >
           <Plus size={28} />
         </motion.button>

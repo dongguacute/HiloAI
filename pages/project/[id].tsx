@@ -280,7 +280,7 @@ export default function ProjectDetail() {
   if (!project) return null;
 
   return (
-    <div className="min-h-screen relative pb-32">
+    <div className="min-h-screen relative pb-40">
       {/* Header */}
       <div className="bg-white/80 dark:bg-black/80 backdrop-blur-md sticky top-0 z-20 border-b border-gray-200 dark:border-gray-800 px-4 py-3 flex items-center justify-between">
         <div className="flex items-center gap-3">
@@ -424,7 +424,7 @@ export default function ProjectDetail() {
       </div>
 
       {/* Big Smart Light Button */}
-      <div className="fixed bottom-8 left-0 right-0 px-6 z-30">
+      <div className="fixed bottom-20 left-0 right-0 px-6 z-30">
         <button
           onClick={() => setIsSmartLightModalOpen(true)}
           className="w-full bg-gradient-to-r from-blue-600 to-purple-600 text-white py-4 rounded-2xl shadow-lg hover:shadow-xl transition-all active:scale-95 flex items-center justify-center gap-3 font-bold text-lg"
