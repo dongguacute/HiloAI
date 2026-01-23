@@ -247,8 +247,7 @@ export default function Home() {
 
     if (env) {
       const result = calculateOptimalLight(
-        env.params.colorTemperature,
-        env.params.brightness,
+        env.params,
         cosmetic ? cosmetic.color : '#FFFFFF'
       );
       setSmartLightColor(result.color);
