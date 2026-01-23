@@ -1,6 +1,6 @@
 {
-  "name": "HiloAI",
-  "short_name": "HiloAI",
+  "name": "Hilo",
+  "short_name": "Hilo",
   "description": "Smart environment lighting assistant for cosmetics",
   "start_url": "/",
   "display": "standalone",
