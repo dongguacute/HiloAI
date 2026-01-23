@@ -297,7 +297,7 @@ export default function ProjectDetail() {
   return (
     <div className="min-h-screen relative pb-40">
       {/* Header */}
-      <div className="bg-white/80 dark:bg-black/80 backdrop-blur-md sticky top-0 z-20 border-b border-gray-200 dark:border-gray-800 px-4 py-3 flex items-center justify-between">
+      <div className="sticky top-0 z-20 px-4 py-3 flex items-center justify-between">
         <div className="flex items-center gap-3">
           <Link href="/" className="p-2 -ml-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-800 text-gray-600 dark:text-gray-300">
             <ArrowLeft size={24} />
