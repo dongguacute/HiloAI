@@ -72,7 +72,7 @@ export interface SmartLightResult {
  */
 export function calculateOptimalLight(
   envParams: LightAnalysisResult,
-  cosmeticColorHex: string
+  cosmeticColors: string[]
 ): SmartLightResult {
   const TARGET_KELVIN = 5800; // Optimal daylight balanced for skin tones
   
@@ -129,22 +129,26 @@ export function calculateOptimalLight(
   let boostG = 0;
   let boostB = 0;
 
-  if (cosmeticColorHex && cosmeticColorHex !== '#FFFFFF') {
-    const cosmeticRgb = hexToRgb(cosmeticColorHex);
-    const cMax = Math.max(cosmeticRgb.r, cosmeticRgb.g, cosmeticRgb.b);
-    
-    // Normalize cosmetic color
-    const cRn = cosmeticRgb.r / cMax;
-    const cGn = cosmeticRgb.g / cMax;
-    const cBn = cosmeticRgb.b / cMax;
+  if (cosmeticColors && cosmeticColors.length > 0) {
+    cosmeticColors.forEach(colorHex => {
+      if (colorHex && colorHex !== '#FFFFFF') {
+        const cosmeticRgb = hexToRgb(colorHex);
+        const cMax = Math.max(cosmeticRgb.r, cosmeticRgb.g, cosmeticRgb.b);
+        
+        // Normalize cosmetic color
+        const cRn = cosmeticRgb.r / cMax;
+        const cGn = cosmeticRgb.g / cMax;
+        const cBn = cosmeticRgb.b / cMax;
 
-    // Boost channels that are prominent in the cosmetic but weak in the calculated light
-    // to improve Color Rendering Index (CRI) for that specific hue.
-    const boostStrength = 30; // Subtle boost
-    
-    if (cRn > 0.8) boostR = boostStrength;
-    if (cGn > 0.8) boostG = boostStrength;
-    if (cBn > 0.8) boostB = boostStrength;
+        // Boost channels that are prominent in the cosmetic but weak in the calculated light
+        // to improve Color Rendering Index (CRI) for that specific hue.
+        const boostStrength = 20; // Slightly reduced per item to avoid over-saturation with multiple items
+        
+        if (cRn > 0.8) boostR = Math.min(boostR + boostStrength, 50);
+        if (cGn > 0.8) boostG = Math.min(boostG + boostStrength, 50);
+        if (cBn > 0.8) boostB = Math.min(boostB + boostStrength, 50);
+      }
+    });
   }
 
   // 4. Brightness & Shadow Compensation

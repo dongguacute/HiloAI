@@ -1,7 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { useRouter } from 'next/router';
 import { useTranslation } from 'react-i18next';
-import { Plus, X, Trash2, Camera, Upload, Sun, ChevronDown, Sparkles, Zap, Maximize2, ArrowLeft } from 'lucide-react';
+import { Plus, X, Trash2, Camera, Upload, Sun, ChevronDown, Sparkles, Zap, Maximize2, ArrowLeft, Check } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { analyzeImage, LightAnalysisResult } from '../../utils/lightAnalysis';
 import { calculateOptimalLight } from '../../utils/smartLight';
@@ -106,7 +106,7 @@ export default function ProjectDetail() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
 
   // Smart Light State
-  const [selectedCosmeticId, setSelectedCosmeticId] = useState<string>('');
+  const [selectedCosmeticIds, setSelectedCosmeticIds] = useState<string[]>([]);
   const [selectedEnvId, setSelectedEnvId] = useState<string>('');
   const [isFullScreenLight, setIsFullScreenLight] = useState(false);
   const [smartLightColor, setSmartLightColor] = useState('#FFFFFF');
@@ -258,13 +258,13 @@ export default function ProjectDetail() {
   };
 
   const handleStartSmartLight = () => {
-    const cosmetic = items.find(i => i.id === selectedCosmeticId && i.type === 'cosmetic') as CosmeticItem | undefined;
+    const cosmetics = items.filter(i => selectedCosmeticIds.includes(i.id) && i.type === 'cosmetic') as CosmeticItem[];
     const env = items.find(i => i.id === selectedEnvId && i.type === 'environment') as EnvironmentItem;
 
     if (env) {
       const result = calculateOptimalLight(
         env.params,
-        cosmetic ? cosmetic.color : '#FFFFFF'
+        cosmetics.map(c => c.color)
       );
       setSmartLightColor(result.color);
       setSmartLightInfo(result.description);
@@ -741,23 +741,43 @@ export default function ProjectDetail() {
 
               <div className="space-y-4">
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
                     {t('SelectCosmetic')}
                   </label>
-                  <div className="relative">
-                    <select
-                      value={selectedCosmeticId}
-                      onChange={(e) => setSelectedCosmeticId(e.target.value)}
-                      className="w-full appearance-none px-4 py-2 rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 focus:outline-none focus:ring-2 focus:ring-purple-500"
-                    >
-                      <option value="">{t('NoneAmbientOnly')}</option>
-                      {items.filter(i => i.type === 'cosmetic').map(item => (
-                        <option key={item.id} value={item.id}>
-                          {item.name} ({item.type === 'cosmetic' ? item.shade : ''})
-                        </option>
-                      ))}
-                    </select>
-                    <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none" size={16} />
+                  <div className="space-y-2 max-h-48 overflow-y-auto pr-1">
+                    {items.filter(i => i.type === 'cosmetic').length === 0 ? (
+                        <p className="text-sm text-gray-400 italic">{t('NoCosmetics')}</p>
+                    ) : (
+                        items.filter(i => i.type === 'cosmetic').map(item => {
+                            const isSelected = selectedCosmeticIds.includes(item.id);
+                            return (
+                                <button
+                                    key={item.id}
+                                    onClick={() => {
+                                        if (isSelected) {
+                                            setSelectedCosmeticIds(prev => prev.filter(id => id !== item.id));
+                                        } else {
+                                            setSelectedCosmeticIds(prev => [...prev, item.id]);
+                                        }
+                                    }}
+                                    className={`w-full flex items-center gap-3 p-3 rounded-xl border transition-all ${
+                                        isSelected 
+                                            ? 'bg-purple-50 dark:bg-purple-900/20 border-purple-500' 
+                                            : 'bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700 hover:border-purple-300'
+                                    }`}
+                                >
+                                    <div 
+                                        className="w-6 h-6 rounded-full border border-gray-200 dark:border-gray-600 shadow-sm flex-shrink-0"
+                                        style={{ backgroundColor: (item as CosmeticItem).color }}
+                                    />
+                                    <span className="flex-1 text-left text-sm font-medium text-gray-900 dark:text-white truncate">
+                                        {item.name}
+                                    </span>
+                                    {isSelected && <Check size={18} className="text-purple-600 dark:text-purple-400" />}
+                                </button>
+                            );
+                        })
+                    )}
                   </div>
                 </div>
 
