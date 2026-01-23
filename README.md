@@ -1,8 +1,8 @@
-# HiloAI
+# Hilo
 
 English | [简体中文](./README_zh.md)
 
-HiloAI is a smart beauty lighting assistant designed to help users achieve accurate makeup color rendering in various environmental lighting conditions through screen fill-light technology.
+Hilo is a smart beauty lighting assistant designed to help users achieve accurate makeup color rendering in various environmental lighting conditions through screen fill-light technology.
 
 ## ✨ Features
 
