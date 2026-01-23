@@ -757,7 +757,14 @@ export default function ProjectDetail() {
                                         if (isSelected) {
                                             setSelectedCosmeticIds(prev => prev.filter(id => id !== item.id));
                                         } else {
-                                            setSelectedCosmeticIds(prev => [...prev, item.id]);
+                                            const category = (item as CosmeticItem).category;
+                                            setSelectedCosmeticIds(prev => {
+                                                const filtered = prev.filter(id => {
+                                                    const existingItem = items.find(i => i.id === id) as CosmeticItem | undefined;
+                                                    return existingItem?.category !== category;
+                                                });
+                                                return [...filtered, item.id];
+                                            });
                                         }
                                     }}
                                     className={`w-full flex items-center gap-3 p-3 rounded-xl border transition-all ${
