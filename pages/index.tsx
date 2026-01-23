@@ -242,14 +242,14 @@ export default function Home() {
   };
 
   const handleStartSmartLight = () => {
-    const cosmetic = items.find(i => i.id === selectedCosmeticId && i.type === 'cosmetic') as CosmeticItem;
+    const cosmetic = items.find(i => i.id === selectedCosmeticId && i.type === 'cosmetic') as CosmeticItem | undefined;
     const env = items.find(i => i.id === selectedEnvId && i.type === 'environment') as EnvironmentItem;
 
-    if (cosmetic && env) {
+    if (env) {
       const result = calculateOptimalLight(
         env.params.colorTemperature,
         env.params.brightness,
-        cosmetic.color
+        cosmetic ? cosmetic.color : '#FFFFFF'
       );
       setSmartLightColor(result.color);
       setSmartLightInfo(result.description);
@@ -709,7 +709,7 @@ export default function Home() {
               <div className="space-y-4">
                 <div>
                   <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                    选择化妆品
+                    选择化妆品 (可选)
                   </label>
                   <div className="relative">
                     <select
@@ -717,7 +717,7 @@ export default function Home() {
                       onChange={(e) => setSelectedCosmeticId(e.target.value)}
                       className="w-full appearance-none px-4 py-2 rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 focus:outline-none focus:ring-2 focus:ring-purple-500"
                     >
-                      <option value="">请选择...</option>
+                      <option value="">无 (仅环境补光)</option>
                       {items.filter(i => i.type === 'cosmetic').map(item => (
                         <option key={item.id} value={item.id}>
                           {item.name} ({item.type === 'cosmetic' ? item.shade : ''})
@@ -758,7 +758,7 @@ export default function Home() {
 
                 <button
                   onClick={handleStartSmartLight}
-                  disabled={!selectedCosmeticId || !selectedEnvId}
+                  disabled={!selectedEnvId}
                   className="w-full bg-purple-600 text-white py-3 rounded-xl font-medium hover:bg-purple-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
                 >
                   <Maximize2 size={20} />
