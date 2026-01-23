@@ -11,9 +11,14 @@ const resources = {
       "LightMode": "Light Mode",
       "Language": "Language",
       "Welcome": "Welcome to HiloAI",
+      "Subtitle": "Your personal AI assistant",
       "SelectLanguage": "Select Language",
       "System": "System",
-      "Theme": "Theme"
+      "Theme": "Theme",
+      "Chat": "Chat",
+      "Images": "Images",
+      "Voice": "Voice",
+      "History": "History"
     }
   },
   zh: {
@@ -24,9 +29,14 @@ const resources = {
       "LightMode": "浅色模式",
       "Language": "语言",
       "Welcome": "欢迎使用 HiloAI",
+      "Subtitle": "您的个人 AI 助手",
       "SelectLanguage": "选择语言",
       "System": "跟随系统",
-      "Theme": "主题"
+      "Theme": "主题",
+      "Chat": "对话",
+      "Images": "图像",
+      "Voice": "语音",
+      "History": "历史"
     }
   }
 };
