@@ -70,7 +70,7 @@ pnpm start
 ## 📂 Project Structure
 
 ```
-HiloAI/
+Hilo/
 ├── components/     # UI Components
 ├── pages/          # Page Routes
 ├── public/         # Static Assets

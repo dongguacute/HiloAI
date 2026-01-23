@@ -70,7 +70,7 @@ pnpm start
 ## 📂 目录结构
 
 ```
-HiloAI/
+Hilo/
 ├── components/     # UI 组件
 ├── pages/          # 页面路由
 ├── public/         # 静态资源
