@@ -9,7 +9,8 @@ export default function App({ Component, pageProps }: AppProps) {
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
-    setMounted(true);
+    // Use a microtask to avoid synchronous setState in effect
+    queueMicrotask(() => setMounted(true));
   }, []);
 
   if (!mounted) {
