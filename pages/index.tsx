@@ -333,9 +333,18 @@ export default function Home() {
       {/* Floating Action Menu */}
       <AnimatePresence>
         {isMenuOpen && (
-          <div className="fixed bottom-48 right-6 flex flex-col gap-4 z-40 items-end">
+          <>
             <motion.div
-              initial={{ opacity: 0, y: 10, scale: 0.9 }}
+              key="backdrop"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              onClick={() => setIsMenuOpen(false)}
+              className="fixed inset-0 bg-black/20 backdrop-blur-[1px] z-30"
+            />
+            <div key="menu-items" className="fixed bottom-48 right-6 flex flex-col gap-4 z-40 items-end">
+              <motion.div
+                initial={{ opacity: 0, y: 10, scale: 0.9 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: 10, scale: 0.9 }}
               className="flex items-center gap-2"
@@ -389,6 +398,7 @@ export default function Home() {
               </button>
             </motion.div>
           </div>
+          </>
         )}
       </AnimatePresence>
 
