@@ -46,6 +46,54 @@ const FOUNDATION_SHADES = [
   { color: '#4F2A21', name: 'Rich Cool' },
 ];
 
+const LIPSTICK_SHADES = [
+  { color: '#D32F2F', name: 'Classic Red' },
+  { color: '#9B111E', name: 'Ruby' },
+  { color: '#E91E63', name: 'Pink' },
+  { color: '#C2185B', name: 'Rose' },
+  { color: '#FF7F50', name: 'Coral' },
+  { color: '#D7A990', name: 'Nude' },
+  { color: '#880E4F', name: 'Berry' },
+  { color: '#795548', name: 'Brown' },
+  { color: '#B71C1C', name: 'Dark Red' },
+  { color: '#F48FB1', name: 'Light Pink' },
+  { color: '#BA68C8', name: 'Mauve' },
+  { color: '#4A148C', name: 'Deep Plum' },
+];
+
+const EYESHADOW_SHADES = [
+  { color: '#F7E7CE', name: 'Champagne' },
+  { color: '#CD7F32', name: 'Bronze' },
+  { color: '#5D4037', name: 'Brown' },
+  { color: '#483C32', name: 'Taupe' },
+  { color: '#708090', name: 'Slate' },
+  { color: '#FFD700', name: 'Gold' },
+  { color: '#C0C0C0', name: 'Silver' },
+  { color: '#2F4F4F', name: 'Dark Slate' },
+  { color: '#800080', name: 'Purple' },
+  { color: '#000080', name: 'Navy' },
+  { color: '#228B22', name: 'Forest Green' },
+  { color: '#FF69B4', name: 'Hot Pink' },
+];
+
+const BLUSH_SHADES = [
+  { color: '#FFCCB3', name: 'Peach' },
+  { color: '#FFAB91', name: 'Coral' },
+  { color: '#F48FB1', name: 'Rose' },
+  { color: '#F8BBD0', name: 'Pink' },
+  { color: '#CE93D8', name: 'Berry' },
+  { color: '#D81B60', name: 'Deep Rose' },
+  { color: '#E57373', name: 'Warm Red' },
+  { color: '#BA68C8', name: 'Mauve' },
+];
+
+const PRESETS: Record<string, { color: string; name: string }[]> = {
+  foundation: FOUNDATION_SHADES,
+  lipstick: LIPSTICK_SHADES,
+  eyeshadow: EYESHADOW_SHADES,
+  blush: BLUSH_SHADES,
+};
+
 export default function Home() {
   const [items, setItems] = useState<CosmeticItem[]>([]);
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -198,13 +246,13 @@ export default function Home() {
                   />
                 </div>
 
-                {category === 'foundation' ? (
+                {PRESETS[category] ? (
                   <div>
                     <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
                       选择色号
                     </label>
                     <div className="grid grid-cols-6 gap-2 max-h-48 overflow-y-auto p-1">
-                      {FOUNDATION_SHADES.map((s) => (
+                      {PRESETS[category].map((s) => (
                         <button
                           key={s.name}
                           type="button"
@@ -226,13 +274,20 @@ export default function Home() {
                         </button>
                       ))}
                     </div>
-                    <div className="mt-2">
+                    <div className="mt-2 flex gap-4">
                       <input
                         type="text"
                         value={shade}
                         onChange={(e) => setShade(e.target.value)}
                         placeholder="或手动输入色号名称"
-                        className="w-full px-4 py-2 rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm"
+                        className="flex-1 px-4 py-2 rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm"
+                      />
+                      <input
+                        type="color"
+                        value={color}
+                        onChange={(e) => setColor(e.target.value)}
+                        className="w-10 h-10 p-1 rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 cursor-pointer"
+                        title="自定义颜色"
                       />
                     </div>
                   </div>
