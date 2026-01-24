@@ -74,6 +74,12 @@ const resources = {
          "Brightness": "Brightness (est)",
          "ShadowDistribution": "Shadow Distribution",
          "DominantSpectrum": "Dominant Spectrum"
+      },
+      "SmartLightDetails": {
+        "ColorTempCompensation": "Color Temp Compensation",
+        "SpectralCorrection": "Spectral Correction (De-green)",
+        "SkinToneBoost": "Skin Tone Boost",
+        "AmbientEnv": "Ambient"
       }
     }
   },
@@ -148,6 +154,12 @@ const resources = {
          "Brightness": "亮度 (est)",
          "ShadowDistribution": "阴影占比",
          "DominantSpectrum": "主导光谱"
+      },
+      "SmartLightDetails": {
+        "ColorTempCompensation": "色温补偿",
+        "SpectralCorrection": "光谱修正(去绿)",
+        "SkinToneBoost": "肤色增强",
+        "AmbientEnv": "环境"
       }
     }
   }

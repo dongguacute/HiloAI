@@ -1,5 +1,6 @@
 // Utilities for calculating optimal screen light color
 import { LightAnalysisResult } from './lightAnalysis';
+import i18n from '../lib/i18n';
 
 // Convert Kelvin to RGB (Tanner Helland's algorithm)
 export function kelvinToRgb(kelvin: number): { r: number; g: number; b: number } {
@@ -172,12 +173,12 @@ export function calculateOptimalLight(
 
   // Generate description based on actions taken
   const descriptions = [];
-  descriptions.push(`色温补偿 ${Math.round(targetScreenKelvin)}K`);
+  descriptions.push(`${i18n.t('SmartLightDetails.ColorTempCompensation')} ${Math.round(targetScreenKelvin)}K`);
   
-  if (tintR > 10 && tintB > 10) descriptions.push("光谱修正(去绿)");
-  if (baseRgb.r > 260) descriptions.push("肤色增强"); // Rough check if we boosted red
+  if (tintR > 10 && tintB > 10) descriptions.push(i18n.t('SmartLightDetails.SpectralCorrection'));
+  if (baseRgb.r > 260) descriptions.push(i18n.t('SmartLightDetails.SkinToneBoost')); // Rough check if we boosted red
 
-  const infoText = descriptions.join(' | ') + ` (环境 ${Math.round(envParams.colorTemperature)}K)`;
+  const infoText = descriptions.join(' | ') + ` (${i18n.t('SmartLightDetails.AmbientEnv')} ${Math.round(envParams.colorTemperature)}K)`;
 
   return {
     color: rgbToHex(finalR, finalG, finalB),
