@@ -9,11 +9,34 @@ export default function SettingsScreen() {
   const { t, i18n } = useTranslation();
   const { theme, setTheme } = useTheme();
   const [mounted, setMounted] = useState(false);
+  const [langMode, setLangMode] = useState<'system' | 'en' | 'zh'>('system');
 
   useEffect(() => {
-    // Defer state update to avoid cascading renders
-    queueMicrotask(() => setMounted(true));
+    // Defer state update to avoid cascading renders and handle hydration
+    queueMicrotask(() => {
+      // Initialize langMode from localStorage
+      const savedLang = localStorage.getItem('i18nextLng');
+      if (savedLang && (savedLang === 'en' || savedLang === 'zh')) {
+        setLangMode(savedLang);
+      } else {
+        setLangMode('system');
+      }
+      setMounted(true);
+    });
   }, []);
+
+  const handleLanguageChange = (value: string) => {
+    if (value === 'system') {
+      localStorage.removeItem('i18nextLng');
+      const sysLang = navigator.language.startsWith('zh') ? 'zh' : 'en';
+      i18n.changeLanguage(sysLang);
+      setLangMode('system');
+    } else {
+      localStorage.setItem('i18nextLng', value);
+      i18n.changeLanguage(value);
+      setLangMode(value as 'en' | 'zh');
+    }
+  };
 
   if (!mounted) return null;
 
@@ -26,6 +49,7 @@ export default function SettingsScreen() {
   const languageOptions = [
     { value: 'en', label: 'English' },
     { value: 'zh', label: '中文' },
+    { value: 'system', label: 'System' },
   ];
 
   const container = {
@@ -107,13 +131,13 @@ export default function SettingsScreen() {
           </div>
           
           <div className="bg-white dark:bg-gray-900 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-800 overflow-hidden">
-            <div className="grid grid-cols-2 p-1 gap-1 bg-gray-100/50 dark:bg-gray-800/50 m-4 rounded-xl">
+            <div className="grid grid-cols-3 p-1 gap-1 bg-gray-100/50 dark:bg-gray-800/50 m-4 rounded-xl">
               {languageOptions.map((option) => {
-                const isActive = i18n.language === option.value;
+                const isActive = langMode === option.value;
                 return (
                   <button
                     key={option.value}
-                    onClick={() => i18n.changeLanguage(option.value)}
+                    onClick={() => handleLanguageChange(option.value)}
                     className={clsx(
                       "relative flex flex-col items-center justify-center py-3 px-4 rounded-lg text-sm font-medium transition-all duration-200",
                       isActive 
@@ -129,7 +153,7 @@ export default function SettingsScreen() {
                       />
                     )}
                     <span className="relative z-10 flex flex-col items-center gap-2">
-                      <span className="text-sm">{option.label}</span>
+                      <span className="text-sm">{option.label === 'System' ? t('System') : option.label}</span>
                     </span>
                   </button>
                 );
