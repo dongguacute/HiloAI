@@ -27,6 +27,11 @@ export default function HomeScreen() {
     e.preventDefault();
     if (!newProjectName.trim()) return;
 
+    if (projects.some(p => p.name === newProjectName.trim())) {
+      alert(t('ProjectNameExists'));
+      return;
+    }
+
     const newProject = createProject(newProjectName, newProjectDesc);
     setProjects(getProjects());
     setNewProjectName('');
