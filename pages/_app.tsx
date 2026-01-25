@@ -2,9 +2,9 @@ import "@/styles/globals.css";
 import type { AppProps } from "next/app";
 import { ThemeProvider } from "next-themes";
 import "@/lib/i18n";
-import Layout from "@/components/Layout";
 import { useEffect, useState } from "react";
 import Head from "next/head";
+import Layout from "@/components/Layout";
 
 export default function App({ Component, pageProps }: AppProps) {
   const [mounted, setMounted] = useState(false);

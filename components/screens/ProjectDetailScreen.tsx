@@ -1,4 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
+import { useParams } from 'react-router-dom';
+import Link from 'next/link';
 import { useRouter } from 'next/router';
 import { useTranslation } from 'react-i18next';
 import { Plus, X, Trash2, Camera, Upload, Sun, ChevronDown, Sparkles, Zap, Maximize2, ArrowLeft, Check, RefreshCw } from 'lucide-react';
@@ -7,7 +9,6 @@ import { analyzeImage, LightAnalysisResult } from '../../utils/lightAnalysis';
 import { calculateOptimalLight } from '../../utils/smartLight';
 import { getProject, updateProject } from '../../lib/storage';
 import { Project, Item, CosmeticItem, EnvironmentItem } from '../../types';
-import Link from 'next/link';
 
 const CATEGORIES = [
   { id: 'foundation', name: 'Foundation' },
@@ -93,9 +94,9 @@ const PRESETS: Record<string, { color: string; name: string }[]> = {
   blush: BLUSH_SHADES,
 };
 
-export default function ProjectDetail() {
+export default function ProjectDetailScreen() {
   const router = useRouter();
-  const { id } = router.query;
+  const { id } = useParams();
   const { t } = useTranslation();
   const [project, setProject] = useState<Project | undefined>(undefined);
   const [items, setItems] = useState<Item[]>([]);
