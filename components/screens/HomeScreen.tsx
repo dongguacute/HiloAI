@@ -49,7 +49,7 @@ export default function HomeScreen() {
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-black pb-40">
       {/* Header */}
-      <div className="sticky top-0 z-20 px-6 py-4">
+      <div className="sticky top-0 z-20 px-6 py-4 bg-gray-50/80 dark:bg-black/80 backdrop-blur-md">
         <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Hilo</h1>
         <p className="text-sm text-gray-500 dark:text-gray-400">{t('ManageProjects')}</p>
       </div>
