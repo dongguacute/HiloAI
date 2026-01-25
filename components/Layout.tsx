@@ -3,8 +3,8 @@ import BottomNav from './BottomNav';
 
 export default function Layout({ children }: { children: React.ReactNode }) {
   return (
-    <div className="min-h-screen pb-16 bg-white dark:bg-black text-black dark:text-white">
-      <main className="p-4">
+    <div className="min-h-[100dvh] bg-white dark:bg-black text-black dark:text-white">
+      <main>
         {children}
       </main>
       <BottomNav />

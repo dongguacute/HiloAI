@@ -8,7 +8,7 @@ import BottomNav from './BottomNav';
 export default function AppRouter() {
   return (
     <HashRouter>
-      <div className="min-h-screen bg-gray-50 dark:bg-black">
+      <div className="min-h-[100dvh] bg-gray-50 dark:bg-black">
         <Routes>
           <Route path="/" element={<HomeScreen />} />
           <Route path="/settings" element={<SettingsScreen />} />

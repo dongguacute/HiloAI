@@ -68,7 +68,7 @@ export default function SettingsScreen() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50/50 dark:bg-black/50 p-6 pb-32">
+    <div className="min-h-[100dvh] bg-gray-50/50 dark:bg-black/50 p-6 pb-24">
       <motion.div 
         variants={container}
         initial="hidden"

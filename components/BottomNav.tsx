@@ -13,7 +13,9 @@ export default function BottomNav() {
   
   const [mounted, setMounted] = useState(false);
   useEffect(() => {
-    setMounted(true);
+    queueMicrotask(() => {
+      setMounted(true);
+    });
   }, []);
 
   const navItems = [
@@ -26,8 +28,8 @@ export default function BottomNav() {
   }
 
   return (
-    <div className="fixed bottom-0 left-0 z-50 w-full h-[64px] pb-safe-area-inset-bottom bg-white/80 dark:bg-black/80 backdrop-blur-xl border-t border-gray-200/50 dark:border-gray-800/50 shadow-lg">
-      <div className="grid h-full grid-cols-2 mx-auto">
+    <div className="fixed bottom-0 left-0 z-50 w-full h-auto pb-[env(safe-area-inset-bottom)] bg-white/80 dark:bg-black/80 backdrop-blur-xl border-t border-gray-200/50 dark:border-gray-800/50 shadow-lg overflow-hidden">
+      <div className="grid h-16 grid-cols-2 mx-auto">
         {navItems.map((item) => {
           const Icon = item.icon;
           const isActive = pathname === item.href;
